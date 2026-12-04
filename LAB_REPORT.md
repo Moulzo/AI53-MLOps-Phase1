@@ -150,3 +150,68 @@ Results:
 The validation results are saved in `reports/data_quality.json`.
 
 This quality gate helps detect invalid data before running the preparation and training stages.
+
+## Milestone 4 - Design the DVC pipeline from scratch
+
+I created a `dvc.yaml` file defining four stages:
+
+| Stage | Role |
+|---|---|
+| `validate` | Check the quality of the raw dataset. |
+| `prepare` | Resize the images and generate the dataset manifests. |
+| `train` | Train the CNN using the training and validation datasets. |
+| `evaluate` | Evaluate the selected MLflow model on the test dataset. |
+
+Each stage declares its dependencies, parameters and outputs. The Python environment files are also included as dependencies.
+
+### Pipeline design questions
+
+**Should PREPARE depend on `reports/data_quality.json`?**
+
+Yes. This dependency ensures that dataset validation is completed before data preparation.
+
+**Should PREPARE also depend directly on `data/raw`?**
+
+Yes. The preparation stage reads the raw images. Their content may change even if the data quality report remains identical.
+
+**Which changes in `params.yaml` should make TRAIN run again?**
+
+Changes to the image size, batch size, number of epochs, learning rate, dropout, random seed, augmentation, compute device or MLflow tracking settings should trigger training again.
+
+**Why should EVALUATE track `selection.run_id`?**
+
+The Run ID identifies the selected model stored in MLflow. If the selected Run ID changes, the final test results must be updated for the newly selected model.
+
+**Which files contain scores that DVC should track as metrics?**
+
+- `reports/train_summary.json`
+- `reports/test_metrics.json`
+
+### Pipeline verification
+
+I checked the pipeline configuration using:
+
+```bash
+uv run --locked dvc stage list
+uv run --locked dvc dag
+```
+
+All four stages were successfully recognized by DVC.
+
+The dependency graph is:
+
+```text
+data/raw.dvc
+   |     |
+   v     |
+validate |
+   |     |
+   v     v
+   prepare
+   /     \
+train   evaluate
+```
+
+TRAIN and EVALUATE are separate branches. EVALUATE does not depend on the local training checkpoint because it loads the selected model from MLflow.
+
+No training or evaluation was performed during this milestone.
