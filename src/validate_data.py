@@ -19,10 +19,53 @@ def validate_dataset(raw_root: Path) -> dict:
       4. every image can be fully decoded by Pillow (`Image.load()` or equivalent);
       5. no split or class is empty.
 
-    TODO: implement the checks and return a JSON-serializable report.
     The report must not contain timestamps because it is a DVC output.
     """
-    raise NotImplementedError("Implement the Core data-quality gate")
+    classes = sorted(EXPECTED_CLASSES)
+    splits = {}
+    for split, expected_count in EXPECTED_SPLITS.items():
+        split_dir = raw_root / split
+        if not split_dir.is_dir():
+            raise FileNotFoundError(f"Missing dataset split directory: {split_dir}")
+
+        present_classes = {path.name for path in split_dir.iterdir() if path.is_dir()}
+        if present_classes != EXPECTED_CLASSES:
+            raise RuntimeError(
+                f"Unexpected classes in {split_dir}: expected {classes}, "
+                f"found {sorted(present_classes)}"
+            )
+
+        class_counts = {}
+        for class_name in classes:
+            class_dir = split_dir / class_name
+            image_paths = sorted(
+                path for path in class_dir.rglob("*")
+                if path.suffix.lower() in IMAGE_EXTENSIONS and path.is_file()
+            )
+            if not image_paths:
+                raise RuntimeError(f"No images in class directory: {class_dir}")
+
+            for path in image_paths:
+                try:
+                    with Image.open(path) as image:
+                        image.load()
+                except OSError as exc:
+                    raise OSError(f"Cannot decode image {path}: {exc}") from exc
+            class_counts[class_name] = len(image_paths)
+
+        count = sum(class_counts.values())
+        if count != expected_count:
+            raise RuntimeError(
+                f"Wrong image count in {split_dir}: expected {expected_count}, found {count}"
+            )
+        splits[split] = {"total_images": count, "class_counts": class_counts}
+
+    return {
+        "status": "PASS",
+        "classes": classes,
+        "splits": splits,
+        "total_images": sum(split["total_images"] for split in splits.values()),
+    }
 
 
 def main() -> None:

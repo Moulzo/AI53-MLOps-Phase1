@@ -109,3 +109,44 @@ The DVC remote stores the actual versioned data files, such as the raw dataset i
 **Does `git push` transfer DVC-managed raw images?**
 
 No. Git only transfers the DVC tracking file. The actual images are transferred using `dvc push`.
+
+## Milestone 3 - Implement a Core data-quality gate
+
+I implemented the `validate_dataset()` function in `src/validate_data.py` to check the quality of the dataset before training.
+
+The validator performs the following checks:
+
+- Presence of the train, validation and test splits.
+- Presence of exactly the three expected classes in each split.
+- Correct number of images in each split.
+- No empty class.
+- Full decoding of every image using Pillow.
+
+If a check fails, an exception is raised to stop the pipeline.
+
+Non-image files are excluded from the image count. The generated JSON report is deterministic and does not contain timestamps.
+
+### Test results
+
+The following commands were executed:
+
+```bash
+uv run --locked pytest -q tests/test_data_validation.py tests/test_validation_contract.py
+uv run --locked python -m src.validate_data
+```
+
+Results:
+
+- Unit tests: `7 passed in 1.04s`.
+- Dataset validation: `PASS`.
+
+| Split | Expected images | Validated images | Status |
+|---|---:|---:|---|
+| Train | 1034 | 1034 | PASS |
+| Validation | 133 | 133 | PASS |
+| Test | 128 | 128 | PASS |
+| **Total** | **1295** | **1295** | **PASS** |
+
+The validation results are saved in `reports/data_quality.json`.
+
+This quality gate helps detect invalid data before running the preparation and training stages.
