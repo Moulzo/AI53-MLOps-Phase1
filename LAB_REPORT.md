@@ -66,3 +66,46 @@ All reproducibility tests passed successfully. The other incomplete functionalit
 **Does `random_state=42` guarantee bit-for-bit identical results on every CPU/GPU/software stack?**
 
 No. Fixing the random seed improves reproducibility under the same conditions. However, differences in hardware, library versions, numerical precision and non-deterministic operations can still lead to different results.
+
+## Milestone 2 - Extract and track the images
+
+### Dataset acquisition
+
+I extracted the dataset using the archives provided with the project. The SHA-256 checksums of all three archives were successfully verified.
+
+The dataset contains 1,295 images distributed as follows:
+
+| Class | Train | Validation | Test |
+|---|---:|---:|---:|
+| Angular leaf spot | 345 | 44 | 43 |
+| Bean rust | 348 | 45 | 43 |
+| Healthy | 341 | 44 | 42 |
+| **Total** | **1034** | **133** | **128** |
+
+All image counts match the expected values.
+
+### Data versioning
+
+I initialized DVC and tracked the `data/raw/` directory.
+
+DVC generated the `data/raw.dvc` file containing the dataset hash and metadata.
+
+I also configured a local DVC remote named `lab-data`, located outside the project directory.
+
+The dataset directory hash is:
+
+`2b62d5a2e86898b281d0136cef5fdf1c.dir`
+
+### Engineering checkpoint 3
+
+**What does the Git remote store?**
+
+The Git remote stores source code, configuration files, documentation, commit history and DVC tracking files.
+
+**What does the DVC remote store?**
+
+The DVC remote stores the actual versioned data files, such as the raw dataset images.
+
+**Does `git push` transfer DVC-managed raw images?**
+
+No. Git only transfers the DVC tracking file. The actual images are transferred using `dvc push`.
