@@ -1,0 +1,178 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: uv run --locked python -m src.validate_data
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 2b62d5a2e86898b281d0136cef5fdf1c.dir
+      size: 179914877
+      nfiles: 1296
+    - path: pyproject.toml
+      hash: md5
+      md5: e648e5a0e6d5deb56529b84d5a92f886
+      size: 827
+    - path: src/__init__.py
+      hash: md5
+      md5: 81051bcc2cf1bedf378224b0a93e2877
+      size: 2
+    - path: src/validate_data.py
+      hash: md5
+      md5: 566dffb3cd82ffe7738a9d165cbd70c4
+      size: 3027
+    - path: uv.lock
+      hash: md5
+      md5: afd72528b6d3d31bcbf88c92b0545f40
+      size: 373304
+    outs:
+    - path: reports/data_quality.json
+      hash: md5
+      md5: b45aa039252558d36c9e1c4c267d83c0
+      size: 665
+  prepare:
+    cmd: uv run --locked python -m src.prepare
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 2b62d5a2e86898b281d0136cef5fdf1c.dir
+      size: 179914877
+      nfiles: 1296
+    - path: pyproject.toml
+      hash: md5
+      md5: e648e5a0e6d5deb56529b84d5a92f886
+      size: 827
+    - path: reports/data_quality.json
+      hash: md5
+      md5: b45aa039252558d36c9e1c4c267d83c0
+      size: 665
+    - path: src/__init__.py
+      hash: md5
+      md5: 81051bcc2cf1bedf378224b0a93e2877
+      size: 2
+    - path: src/prepare.py
+      hash: md5
+      md5: ed44220f7302174d28da12d8c8c52005
+      size: 3129
+    - path: uv.lock
+      hash: md5
+      md5: afd72528b6d3d31bcbf88c92b0545f40
+      size: 373304
+    params:
+      params.yaml:
+        data.image_size: 96
+    outs:
+    - path: data/processed/manifests/test.csv
+      hash: md5
+      md5: 51fb48d3c923cb782a4b9da2d79a3d9a
+      size: 25377
+    - path: data/processed/manifests/train.csv
+      hash: md5
+      md5: f300ae4875159b421c84654fb31a375e
+      size: 207585
+    - path: data/processed/manifests/validation.csv
+      hash: md5
+      md5: bd1626ca1501ff245ef3b8b312a73f4f
+      size: 27014
+    - path: data/processed/test
+      hash: md5
+      md5: b8bab51f720815a35f45f286e27502c9.dir
+      size: 637766
+      nfiles: 128
+    - path: data/processed/train
+      hash: md5
+      md5: 3b9affaaa9bc52accbedec8d22b4fc18.dir
+      size: 5175371
+      nfiles: 1034
+    - path: data/processed/validation
+      hash: md5
+      md5: e4a505a701d0bb78afffa3c3abb944d1.dir
+      size: 662810
+      nfiles: 133
+    - path: reports/data_summary.json
+      hash: md5
+      md5: b90360dcfa3be066876ff838589dff74
+      size: 622
+  train:
+    cmd: uv run --locked python -m src.train
+    deps:
+    - path: data/processed/manifests/train.csv
+      hash: md5
+      md5: f300ae4875159b421c84654fb31a375e
+      size: 207585
+    - path: data/processed/manifests/validation.csv
+      hash: md5
+      md5: bd1626ca1501ff245ef3b8b312a73f4f
+      size: 27014
+    - path: data/processed/train
+      hash: md5
+      md5: 3b9affaaa9bc52accbedec8d22b4fc18.dir
+      size: 5175371
+      nfiles: 1034
+    - path: data/processed/validation
+      hash: md5
+      md5: e4a505a701d0bb78afffa3c3abb944d1.dir
+      size: 662810
+      nfiles: 133
+    - path: pyproject.toml
+      hash: md5
+      md5: e648e5a0e6d5deb56529b84d5a92f886
+      size: 827
+    - path: src/__init__.py
+      hash: md5
+      md5: 81051bcc2cf1bedf378224b0a93e2877
+      size: 2
+    - path: src/data.py
+      hash: md5
+      md5: 68a3090573fc5afa12eb0db23eae24cd
+      size: 2196
+    - path: src/model.py
+      hash: md5
+      md5: a57ec51135658d3a5c323f74393a44b4
+      size: 1081
+    - path: src/provenance.py
+      hash: md5
+      md5: c5c3126c445b672fa5e6a69c2b8403b4
+      size: 3026
+    - path: src/reproducibility.py
+      hash: md5
+      md5: c50f3a480715519ec0bf4c95bc5cc486
+      size: 892
+    - path: src/train.py
+      hash: md5
+      md5: 62ede7b50232a9d5273713f2b4c029cd
+      size: 11678
+    - path: uv.lock
+      hash: md5
+      md5: afd72528b6d3d31bcbf88c92b0545f40
+      size: 373304
+    params:
+      params.yaml:
+        augmentation.enabled: false
+        augmentation.horizontal_flip: 0.5
+        augmentation.rotation_degrees: 10
+        compute.device: auto
+        data.image_size: 96
+        tracking.experiment: bean-image-classification
+        tracking.uri: http://127.0.0.1:5000
+        train.batch_size: 32
+        train.dropout: 0.3
+        train.epochs: 4
+        train.learning_rate: 0.001
+        train.random_state: 42
+    outs:
+    - path: models/model.pt
+      hash: md5
+      md5: 18c7a1ea630e06c92ddcd38e82945782
+      size: 98673
+    - path: reports/run_manifest.json
+      hash: md5
+      md5: 77d64321edf5d0a0c5d91d645808d252
+      size: 857
+    - path: reports/train_summary.json
+      hash: md5
+      md5: c86da5bc9ff948863a7f5b1d75088b3b
+      size: 255
+    - path: reports/training_curves.png
+      hash: md5
+      md5: 548cbfc68e26ca9c488ed1a7b461b9a2
+      size: 92044

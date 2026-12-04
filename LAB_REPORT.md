@@ -267,3 +267,98 @@ All provided tests now pass. The MLflow integration will be checked during the f
 - **Git:** Records the source code, configuration and commit history.
 - **DVC:** Records data versions, pipeline dependencies and versioned outputs.
 - **MLflow:** Records experiment parameters, metrics, provenance, artifacts and trained models.
+
+## Milestone 6 - Predict which stages need to run again
+
+### Predicted pipeline behavior
+
+The following predictions assume that all pipeline outputs are initially up to date and that the selected Run ID remains unchanged.
+
+| Change | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Change `train.learning_rate` | REUSED | REUSED | RERUN | REUSED |
+| Change `data.image_size` | REUSED | RERUN | RERUN | NEEDS UPDATE |
+| Edit `src/validate_data.py` without changing the quality report | RERUN | REUSED | REUSED | REUSED |
+| Edit only `README.md` | REUSED | REUSED | REUSED | REUSED |
+
+### Engineering checkpoint 5
+
+Changing the learning rate only affects TRAIN because this parameter is not used by the other stages. EVALUATE uses the previously selected MLflow Run, which remains unchanged.
+
+Modifying `src/validate_data.py` triggers VALIDATE because the source file is a dependency of this stage. However, if the generated quality report remains unchanged, the inputs of PREPARE and the following stages remain the same.
+
+Changing the image size affects preprocessing and training. The previous test results also need to be updated, and the selected model must be compatible with the new image size.
+
+### Model selection criteria
+
+The primary model selection metric will be validation Macro-F1 because it gives equal importance to all three classes.
+
+In case of a tie, validation accuracy will be used. If both scores are identical, the model with the shorter training time will be preferred.
+
+Only final-epoch validation scores will be considered.
+
+### Learning rate hypothesis
+
+Reducing the learning rate from 0.001 to 0.0003 may make training more stable. However, it may also slow down convergence and result in lower validation scores with only four epochs.
+
+### Run A - Baseline
+
+The baseline model was trained using the default configuration.
+
+| Parameter | Value |
+|---|---|
+| Image size | 96 |
+| Batch size | 32 |
+| Epochs | 4 |
+| Learning rate | 0.001 |
+| Dropout | 0.30 |
+| Random state | 42 |
+| Augmentation | False |
+| Device | CPU |
+
+The final-epoch results were:
+
+| Metric | Value |
+|---|---:|
+| Training loss | 0.8669 |
+| Validation loss | 0.8327 |
+| Validation accuracy | 0.6541 |
+| Validation Macro-F1 | 0.6416 |
+| Training time | 29.53 s |
+
+MLflow Run ID: `9f05662485724ed1be6ecfeeed45ec75`
+
+Both training and validation losses decreased during training. Validation Macro-F1 reached its highest value at epoch 3, but the final-epoch score is used because the saved model corresponds to epoch 4.
+
+### Observed pipeline behavior
+
+| Experiment | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Initial Run A | RERUN | RERUN | RERUN | NOT RUN |
+| No changes | REUSED | REUSED | REUSED | NOT RUN |
+| Add a comment to the validator | RERUN | REUSED | REUSED | NOT RUN |
+
+#### Experiment 1 - No changes
+
+```text
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+Data and pipelines are up to date.
+```
+
+All stages were skipped because their dependencies and outputs remained unchanged.
+
+#### Experiment 2 - Validator modification
+
+```text
+Running stage 'validate':
+> uv run --locked python -m src.validate_data
+Updating lock file 'dvc.lock'
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+```
+
+VALIDATE was executed again because its source code changed. However, the generated quality report remained identical, so PREPARE and TRAIN were skipped.
+
+Both experiments confirmed the predicted pipeline behavior.
