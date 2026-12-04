@@ -32,3 +32,37 @@ Before modifying the source code, I inspected the project configuration and iden
 A working `model.pt` only contains the saved model. It does not provide enough information about the original dataset, source code, training parameters, random seeds or software versions used during training.
 
 Without this information, another person may not be able to reproduce the experiment and obtain similar results.
+
+## Milestone 1 - Make training repeatable
+
+### Environment management
+
+- `pyproject.toml` defines the project requirements and Python dependencies.
+- `uv.lock` records the exact dependency versions to ensure a consistent software environment.
+- `.venv/` is the virtual environment containing Python and the installed dependencies.
+
+### Random seed management
+
+I completed `src/reproducibility.py` to initialize the random seeds of Python, NumPy and PyTorch.
+
+I also configured CUDA and cuDNN when a GPU is available, implemented DataLoader worker seeding and created a seeded PyTorch generator for reproducible data shuffling.
+
+### Test results
+
+Before the implementation, the full test suite returned 11 passed and 8 failed tests.
+
+After completing the reproducibility functions, I ran:
+
+```bash
+uv run --locked pytest -q tests/test_reproducibility.py
+```
+
+Result: `3 passed in 5.51s`.
+
+All reproducibility tests passed successfully. The other incomplete functionalities will be implemented in the following milestones.
+
+### Engineering checkpoint 2
+
+**Does `random_state=42` guarantee bit-for-bit identical results on every CPU/GPU/software stack?**
+
+No. Fixing the random seed improves reproducibility under the same conditions. However, differences in hardware, library versions, numerical precision and non-deterministic operations can still lead to different results.
