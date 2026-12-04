@@ -362,3 +362,46 @@ Stage 'train' didn't change, skipping
 VALIDATE was executed again because its source code changed. However, the generated quality report remained identical, so PREPARE and TRAIN were skipped.
 
 Both experiments confirmed the predicted pipeline behavior.
+
+### Run B - Lower learning rate
+
+For Run B, I changed only the learning rate from 0.001 to 0.0003. All other training parameters remained unchanged.
+
+The final-epoch results were:
+
+| Metric | Value |
+|---|---:|
+| Training loss | 0.9198 |
+| Validation loss | 0.8927 |
+| Validation accuracy | 0.6165 |
+| Validation Macro-F1 | 0.6091 |
+| Training time | 19.79 s |
+
+MLflow Run ID: `d5c67c68f0c845aeb0ec7b4f1883f97e`
+
+The training data identity remained the same as in Run A.
+
+Both training and validation losses decreased during the four epochs. However, the lower learning rate resulted in slower convergence and lower final validation scores compared to the baseline.
+
+### Experiment 3 - Learning rate modification
+
+```text
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Running stage 'train':
+> uv run --locked python -m src.train
+Updating lock file 'dvc.lock'
+```
+
+Only TRAIN was executed again because the learning rate is exclusively a parameter of this stage.
+
+### Final observed pipeline behavior
+
+| Experiment | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Initial Run A | RERUN | RERUN | RERUN | NOT RUN |
+| No changes | REUSED | REUSED | REUSED | NOT RUN |
+| Validator comment | RERUN | REUSED | REUSED | NOT RUN |
+| Learning rate change | REUSED | REUSED | RERUN | NOT RUN |
+
+All observed recomputation results matched our predictions for the tested scenarios. DVC successfully avoided unnecessary computations.

@@ -9,7 +9,7 @@
     "dropout": 0.3,
     "epochs": 4,
     "image_size": 96,
-    "learning_rate": 0.001
+    "learning_rate": 0.0003
   },
   "data": {
     "training_data_identity": "8fa943ff6c17a3c874d2b152e9d7980602a5cd50c0d8156625bd00590a3d8c6c"
@@ -26,11 +26,11 @@
   },
   "execution": {
     "device": "cpu",
-    "mlflow_run_id": "9f05662485724ed1be6ecfeeed45ec75",
+    "mlflow_run_id": "d5c67c68f0c845aeb0ec7b4f1883f97e",
     "random_state": 42
   },
   "git": {
-    "commit": "2bb4a271d8c0b480a50b59ecf0ad4da4658116cf",
+    "commit": "60a79c8705130d8fb9f259e9008df9dbc72fcfb9",
     "dirty": true
   }
 }
