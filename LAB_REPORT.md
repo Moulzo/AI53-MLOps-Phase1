@@ -465,3 +465,43 @@ The baseline was selected even though Run B had a shorter training time, because
 A limitation of this selection is that the comparison was performed using only one random seed and four epochs.
 
 The selected Run ID was added to `params.yaml` before running the final test evaluation.
+
+### Final test evaluation
+
+The final evaluation was executed using:
+
+```bash
+uv run --locked dvc repro evaluate
+```
+
+DVC reused the VALIDATE and PREPARE stages. TRAIN was not executed, and EVALUATE loaded the selected model directly from MLflow.
+
+Selected Run ID: `9f05662485724ed1be6ecfeeed45ec75`
+
+The model was evaluated on 128 independent test images.
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| Accuracy | 0.6541 | 0.6484 |
+| Macro-F1 | 0.6416 | 0.6445 |
+
+The model correctly classified 83 out of 128 test images.
+
+The test results are close to the validation results, suggesting consistent performance on both datasets. However, the overall classification performance remains limited.
+
+The evaluation outputs are saved in:
+
+- `reports/test_metrics.json`
+- `reports/test_confusion_matrix.png`
+
+The test dataset was not used for training or model selection.
+
+## Conclusion
+
+During this project, I implemented a reproducible and traceable machine learning pipeline using Git, uv, DVC, PyTorch and MLflow.
+
+The dataset was versioned and validated before training. DVC managed the pipeline dependencies and avoided unnecessary computations. MLflow recorded the training parameters, metrics, provenance, artifacts and trained models.
+
+Three controlled experiments were performed. The baseline model was selected based on its validation Macro-F1 and evaluated on an independent test dataset.
+
+This project demonstrated the importance of reproducibility, data quality, experiment tracking and automated pipelines in machine learning projects.
