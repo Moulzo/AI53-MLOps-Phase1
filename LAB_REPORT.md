@@ -415,3 +415,35 @@ For Run C, I restored the baseline learning rate of 0.001 and increased the drop
 A higher dropout may reduce overfitting by preventing the model from relying too much on specific neurons. However, it may also make learning more difficult and reduce validation performance when the model is trained for only four epochs.
 
 All other parameters remain identical to Run A.
+
+### Comparison of the three runs
+
+All three models were trained using the same dataset, random seed, number of epochs and software environment.
+
+The results at the final epoch are presented below.
+
+| Run | Controlled change | Validation Accuracy | Validation Macro-F1 | Training time | MLflow Run ID |
+|---|---|---:|---:|---:|---|
+| A | Baseline | 0.6541 | 0.6416 | 29.53 s | `9f05662485724ed1be6ecfeeed45ec75` |
+| B | Learning rate = 0.0003 | 0.6165 | 0.6091 | 19.79 s | `d5c67c68f0c845aeb0ec7b4f1883f97e` |
+| C | Dropout = 0.50 | 0.6241 | 0.6139 | 33.63 s | `7877982362ca4a8bbcb51f6c5ed33cbb` |
+
+### Analysis
+
+Run B obtained lower validation accuracy and Macro-F1 than Run A. This supports the hypothesis that a lower learning rate can slow convergence when the number of epochs is limited.
+
+Run C also obtained lower final validation scores than Run A. Increasing the dropout did not improve validation performance in this experiment.
+
+The baseline configuration obtained the best validation Macro-F1 and accuracy.
+
+However, these results are based on a single random seed, four training epochs and a small validation dataset. Therefore, they are not sufficient to conclude that the baseline configuration is always better.
+
+### Engineering checkpoint 6
+
+**Why did you choose Macro-F1 as the primary metric for this three-class problem?**
+
+Macro-F1 computes the F1-score for each class and gives them equal importance. It considers both precision and recall, making it useful for evaluating the classification of healthy and diseased leaves.
+
+**Why should the test set only be used after choosing a model?**
+
+The test set must remain independent of model selection. Using it to compare or optimize models could introduce bias and make the final evaluation less reliable.

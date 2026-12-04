@@ -155,24 +155,24 @@ stages:
         tracking.experiment: bean-image-classification
         tracking.uri: http://127.0.0.1:5000
         train.batch_size: 32
-        train.dropout: 0.3
+        train.dropout: 0.5
         train.epochs: 4
-        train.learning_rate: 0.0003
+        train.learning_rate: 0.001
         train.random_state: 42
     outs:
     - path: models/model.pt
       hash: md5
-      md5: bd6c9a3208dd26b46535dce90dd81049
+      md5: 5be7c1ff5c5b2f0598c16b81eb5be4bf
       size: 98673
     - path: reports/run_manifest.json
       hash: md5
-      md5: edb8271eb05e65a7e85a79554cea3f47
-      size: 858
+      md5: 623262c55f2ba123c41a07197f8adccd
+      size: 857
     - path: reports/train_summary.json
       hash: md5
-      md5: e21d3721efd2c1b8ce14eb9118652816
-      size: 256
+      md5: 46e916fb8f20b1fb65aa7d582332aac0
+      size: 255
     - path: reports/training_curves.png
       hash: md5
-      md5: 0616c97b7c7ee0dea8b00ea5c7e94663
-      size: 104976
+      md5: d24136a6e3bcd2e20e4e7e67365afed5
+      size: 93480
