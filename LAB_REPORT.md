@@ -405,3 +405,13 @@ Only TRAIN was executed again because the learning rate is exclusively a paramet
 | Learning rate change | REUSED | REUSED | RERUN | NOT RUN |
 
 All observed recomputation results matched our predictions for the tested scenarios. DVC successfully avoided unnecessary computations.
+
+## Milestone 7 - Compare three controlled runs
+
+### Run C hypothesis
+
+For Run C, I restored the baseline learning rate of 0.001 and increased the dropout from 0.30 to 0.50.
+
+A higher dropout may reduce overfitting by preventing the model from relying too much on specific neurons. However, it may also make learning more difficult and reduce validation performance when the model is trained for only four epochs.
+
+All other parameters remain identical to Run A.
