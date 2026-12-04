@@ -215,3 +215,55 @@ train   evaluate
 TRAIN and EVALUATE are separate branches. EVALUATE does not depend on the local training checkpoint because it loads the selected model from MLflow.
 
 No training or evaluation was performed during this milestone.
+
+## Milestone 5 - Record what each MLflow Run used
+
+### Experiment provenance
+
+I completed `src/provenance.py` to generate a manifest containing information about each training experiment.
+
+The manifest records:
+
+- Git commit SHA and working tree status.
+- Training and validation data identity.
+- Operating system and software versions.
+- Execution device and random seed.
+- Training and augmentation parameters.
+- MLflow Run ID.
+
+The manifest is saved in `reports/run_manifest.json` at the beginning of each training Run.
+
+### MLflow integration
+
+I completed the MLflow logging in `src/train.py`.
+
+Each training Run records:
+
+- Training parameters.
+- The training dataset as an MLflow Dataset input.
+- Training loss, validation loss, validation accuracy and validation macro-F1 at each epoch.
+- Total training time.
+- Training curves, training summary and provenance manifest as artifacts.
+- The final PyTorch model with its signature, input example and metadata.
+
+The test dataset is not used during training or model selection.
+
+### Test results
+
+I executed the full test suite:
+
+```bash
+uv run --locked pytest -q
+```
+
+Result: `19 passed`.
+
+All provided tests now pass. The MLflow integration will be checked during the first training Run in Milestone 6.
+
+### Engineering checkpoint 4
+
+**What do Git, DVC and MLflow each record about a training Run?**
+
+- **Git:** Records the source code, configuration and commit history.
+- **DVC:** Records data versions, pipeline dependencies and versioned outputs.
+- **MLflow:** Records experiment parameters, metrics, provenance, artifacts and trained models.
