@@ -447,3 +447,21 @@ Macro-F1 computes the F1-score for each class and gives them equal importance. I
 **Why should the test set only be used after choosing a model?**
 
 The test set must remain independent of model selection. Using it to compare or optimize models could introduce bias and make the final evaluation less reliable.
+
+## Milestone 8 - Select and test one model
+
+### Model selection
+
+I selected Run A using the model selection criteria defined in Milestone 6.
+
+Selected MLflow Run ID:
+
+`9f05662485724ed1be6ecfeeed45ec75`
+
+Run A achieved the highest final validation Macro-F1 (0.6416) and validation accuracy (0.6541) among the three candidates.
+
+The baseline was selected even though Run B had a shorter training time, because validation Macro-F1 was our primary selection metric.
+
+A limitation of this selection is that the comparison was performed using only one random seed and four epochs.
+
+The selected Run ID was added to `params.yaml` before running the final test evaluation.
